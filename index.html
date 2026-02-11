@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Ram Naam Jap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(#fff8e1,#ffe0b2);
+  font-family: Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.container{
+  width:100%;
+  max-width:380px;
+  text-align:center;
+  padding:15px;
+}
+
+h1{
+  color:#b8860b;
+  margin-bottom:10px;
+}
+
+/* ===== GOLDEN BIGGER MALA ===== */
+.mala{
+  position:relative;
+  width:280px;
+  height:280px;
+  margin:20px auto;
+}
+
+.bead{
+  position:absolute;
+  width:20px;   /* BIGGER BEADS */
+  height:20px;
+  background: radial-gradient(circle at 30% 30%, #fff9c4, #ffd54f, #d4af37);
+  border-radius:50%;
+  opacity:0.35;
+}
+
+.bead.active{
+  opacity:1;
+  box-shadow:0 0 10px #ffd700;
+}
+/* ============================= */
+
+button{
+  background:#d4af37;
+  border:none;
+  padding:30px 90px;
+  border-radius:12px;   /* rectangle shape */
+  font-size:30px;
+  color:Black;
+  cursor:pointer;
+  margin-top:15px;
+  box-shadow:0 6px 14px rgba(0,0,0,0.25);
+}
+
+button:active{
+  transform:scale(0.95);
+}
+
+.stats{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+  gap:6px;
+}
+
+.box{
+  flex:1;
+  background:white;
+  border-radius:10px;
+  padding:8px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.15);
+  font-size:13px;
+}
+
+.box span{
+  display:block;
+  font-size:18px;
+  color:#b8860b;
+  font-weight:bold;
+}
+
+.share{
+  margin-top:15px;
+  background:#25D366;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🕉️ श्री राम नाम जप 🕉️</h1>
+
+  <div class="mala" id="mala"></div>
+
+  <button onclick="chant()">राम</button>
+
+  <div class="stats">
+    <div class="box">Total Naam<span id="totalNaam">0</span></div>
+    <div class="box">Total Mala<span id="totalMala">0</span></div>
+    <div class="box">Today Mala<span id="todayMala">0</span></div>
+  </div>
+
+  <button class="share" onclick="share()">Share 🙏</button>
+</div>
+
+<audio id="sound">
+  <source src="https://actions.google.com/sounds/v1/alarms/wooden_click.ogg">
+</audio>
+
+<script>
+const BEADS = 108;
+let naam = Number(localStorage.getItem("naam")) || 0;
+let mala = Number(localStorage.getItem("mala")) || 0;
+let todayMala = Number(localStorage.getItem("todayMala")) || 0;
+let beadIndex = naam % BEADS;
+
+const today = new Date().toDateString();
+if(localStorage.getItem("date") !== today){
+  todayMala = 0;
+  localStorage.setItem("date", today);
+}
+
+const malaDiv = document.getElementById("mala");
+
+// CREATE BEADS
+for(let i=0;i<BEADS;i++){
+  const bead = document.createElement("div");
+  bead.className = "bead";
+  const angle = (i / BEADS) * 2 * Math.PI;
+  const r = 125;
+  bead.style.left = 140 + r * Math.cos(angle) + "px";
+  bead.style.top  = 140 + r * Math.sin(angle) + "px";
+  malaDiv.appendChild(bead);
+}
+
+function updateUI(){
+  document.getElementById("totalNaam").innerText = naam;
+  document.getElementById("totalMala").innerText = mala;
+  document.getElementById("todayMala").innerText = todayMala;
+
+  document.querySelectorAll(".bead").forEach((b,i)=>{
+    b.classList.toggle("active", i < beadIndex);
+  });
+}
+
+function chant(){
+  document.getElementById("sound").play();
+  naam++;
+  beadIndex++;
+
+  if(beadIndex === BEADS){
+    beadIndex = 0;
+    mala++;
+    todayMala++;
+  }
+
+  localStorage.setItem("naam", naam);
+  localStorage.setItem("mala", mala);
+  localStorage.setItem("todayMala", todayMala);
+
+  updateUI();
+}
+
+function share(){
+  const text = `🙏 राम नाम जप 🙏
+Total Naam: ${naam}
+Total Mala: ${mala}
+Jai Shri Ram 🕉️`;
+
+  if(navigator.share){
+    navigator.share({ text });
+  }else{
+    alert(text);
+  }
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
